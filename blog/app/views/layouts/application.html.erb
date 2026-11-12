@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= content_for(:title) || "님다" %></title>
+    <link rel="icon" href="data:,">
+    <script>
+      // 저장해 둔 테마를 화면이 그려지기 전에 적용한다 (깜빡임 방지). 저장된 게 없으면 다크
+      try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header class="grid">
+      <%= link_to "님다", root_path, class: "logo" %>
+      <nav>
+        <%= link_to "글", root_path, class: ("current" if controller_name == "posts") %>
+        <%= link_to "챗봇", chat_path, class: ("current" if controller_name == "chat") %>
+      </nav>
+      <button id="theme" class="theme" type="button">라이트</button>
+    </header>
+
+    <main>
+      <%= yield %>
+    </main>
+
+    <script src="/theme.js"></script>
+  </body>
+</html>

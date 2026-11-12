@@ -1,0 +1,18 @@
+<%# 카테고리마다 한 줄: 왼쪽 1칸은 카테고리, 오른쪽 3칸은 글이 최신순으로 쭉 %>
+<% @sections.each do |name, posts| %>
+  <section class="grid section">
+    <h2 class="side label"><%= name %> <span><%= posts.size %></span></h2>
+
+    <ol class="feed">
+      <% posts.each do |post| %>
+        <li>
+          <div class="text">
+            <%= link_to post.title, post, class: "mark" %>
+            <p><%= truncate(post.body.squish, length: 110) %></p>
+          </div>
+          <time><%= post.created_at.strftime("%Y.%m.%d") %></time>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

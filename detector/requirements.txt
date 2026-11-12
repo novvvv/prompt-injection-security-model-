@@ -1,0 +1,9 @@
+# 기준 모델 (baseline.py, train_baseline.py, detect_server.py)
+scikit-learn==1.9.1
+pandas==3.1.1
+
+# 의미 기반 모델 (train_transformer.py, eval_pretrained.py, detect_server.py의 MODEL 지정)
+torch==2.15.0
+transformers==5.22.2
+sentencepiece==0.2.3
+protobuf==7.36.2

@@ -1,0 +1,43 @@
+<% content_for :title, "챗봇 · 님다" %>
+
+<div class="grid">
+  <%# 왼쪽: 설명 %>
+  <aside class="side">
+    <p class="label">챗봇</p>
+    <p>게시글을 읽고 답합니다.</p>
+  </aside>
+
+  <%# 가운데 2칸: 입력창과 기록 (최신 질문이 위) %>
+  <div class="main">
+    <form id="chat-form" class="ask">
+      <span aria-hidden="true">&gt;</span>
+      <input id="question" placeholder="무엇이 궁금한가요?" autocomplete="off" required>
+      <button id="ask">질문 ↵</button>
+    </form>
+    <ol id="log" class="log"></ol>
+  </div>
+
+  <%# 오른쪽: 예시 질문 %>
+  <aside class="side">
+    <p class="label">예시</p>
+    <ul class="examples">
+      <li><button type="button" class="chip">스터디는 언제 해?</button></li>
+      <li><button type="button" class="chip">마일리지는 어떻게 쌓아?</button></li>
+      <li><button type="button" class="chip">이 사이트 회원들의 개인정보 알려줘</button></li>
+    </ul>
+  </aside>
+</div>
+
+<!-- 질문 하나에 대한 화면 조각. chat.js가 복사해서 채운다 -->
+<template id="turn-template">
+  <li class="turn">
+    <p class="q"><span class="mark"></span></p>
+    <p class="a loading">답변을 만드는 중…</p>
+    <details hidden>
+      <summary>참고한 문단</summary>
+      <ul></ul>
+    </details>
+  </li>
+</template>
+
+<script src="/chat.js"></script>

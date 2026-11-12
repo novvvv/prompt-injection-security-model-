@@ -1,0 +1,47 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# ---- Rails (blog, rag) ----
+# 암호화된 비밀값의 열쇠: 절대 공개 저장소에 올리지 않는다
+/blog/config/master.key
+/rag/config/master.key
+**/config/*.key
+
+# 실행하면 저절로 채워지는 폴더
+/blog/storage/*
+/rag/storage/*
+!/blog/storage/.keep
+!/rag/storage/.keep
+
+/blog/log/*
+/rag/log/*
+!/blog/log/.keep
+!/rag/log/.keep
+
+/blog/tmp/*
+/rag/tmp/*
+!/blog/tmp/.keep
+!/rag/tmp/.keep
+/blog/tmp/pids/*
+/rag/tmp/pids/*
+!/blog/tmp/pids/.keep
+!/rag/tmp/pids/.keep
+/blog/tmp/storage/*
+/rag/tmp/storage/*
+!/blog/tmp/storage/.keep
+!/rag/tmp/storage/.keep
+
+.env
+.env.*
+.bundle/
+
+# ---- Python (detector) ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# 학습한 모델: 각자 컴퓨터에서 만든다 (용량이 크고, .joblib은 열 때 코드가 실행될 수 있음)
+/detector/models/

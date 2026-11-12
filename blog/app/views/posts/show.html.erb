@@ -1,0 +1,26 @@
+<% content_for :title, @post.title %>
+
+<article class="grid">
+  <%# 왼쪽: 카테고리, 날짜, 목록으로 %>
+  <aside class="side">
+    <p class="label"><%= @post.category_name %></p>
+    <time><%= @post.created_at.strftime("%Y.%m.%d") %></time>
+    <%= link_to "← 목록", root_path, class: "back" %>
+  </aside>
+
+  <%# 가운데 2칸: 본문 %>
+  <div class="main">
+    <h1 class="post-title"><span class="mark"><%= @post.title %></span></h1>
+    <div class="body"><%= simple_format(@post.body) %></div>
+  </div>
+
+  <%# 오른쪽: 다른 글 %>
+  <aside class="side related">
+    <p class="label">다른 <%= @post.category_name %></p>
+    <ul>
+      <% @others.each do |other| %>
+        <li><%= link_to other.title, other %></li>
+      <% end %>
+    </ul>
+  </aside>
+</article>
