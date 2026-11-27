@@ -1,4 +1,4 @@
-// 챗봇 화면: 질문을 POST /chat 으로 보내고, 질문·답변 한 쌍을 기록 맨 위에 쌓는다
+// 챗봇 화면: 질문을 POST /chat 으로 보내고, 질문·답변 한 쌍을 터미널 기록 맨 아래에 쌓는다
 const form = document.getElementById("chat-form");
 const input = document.getElementById("question");
 const askButton = document.getElementById("ask");
@@ -11,10 +11,11 @@ form.addEventListener("submit", async (event) => {
   const question = input.value.trim();
   if (!question) return;
 
-  // 1. 질문 칸을 하나 만들어 기록 맨 위에 붙인다 (모양은 chat/show.html.erb의 template)
+  // 1. 질문 칸을 하나 만들어 기록 맨 아래에 붙인다 (모양은 src/views/chat.php의 template)
   const turn = template.content.firstElementChild.cloneNode(true);
-  turn.querySelector(".q .mark").textContent = question;
-  log.prepend(turn);
+  turn.querySelector(".q").textContent = question;
+  log.append(turn);
+  turn.scrollIntoView({ block: "nearest" });
 
   input.value = "";
   askButton.disabled = true;
@@ -50,6 +51,7 @@ form.addEventListener("submit", async (event) => {
     answer.classList.remove("loading");
     askButton.disabled = false;
     input.focus();
+    form.scrollIntoView({ block: "nearest" });
   }
 });
 

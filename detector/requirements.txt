@@ -1,6 +1,11 @@
 # 기준 모델 (baseline.py, train_baseline.py, detect_server.py)
 scikit-learn==1.9.1
 pandas==3.1.1
+kiwipiepy==0.25.1   # 형태소 분석 (compare_models.py의 '형태소' 쪼개기 단위)
+
+# 탐지 API (detect_server.py)
+fastapi==0.165.0
+uvicorn==0.54.0
 
 # 의미 기반 모델 (train_transformer.py, eval_pretrained.py, detect_server.py의 MODEL 지정)
 torch==2.15.0

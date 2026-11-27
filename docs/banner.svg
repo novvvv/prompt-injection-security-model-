@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1a2e"/>
+      <stop offset="1" stop-color="#16325c"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#519ced"/>
+      <stop offset="1" stop-color="#1b64be"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity="0.07"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="260" rx="16" fill="url(#dots)"/>
+
+  <!-- 방패 + 자물쇠 -->
+  <g transform="translate(70 40)">
+    <path d="M90 0 L176 30 L176 92 C176 146 140 174 90 190 C40 174 4 146 4 92 L4 30 Z" fill="url(#shield)"/>
+    <path d="M90 14 L162 39 L162 92 C162 136 133 160 90 174 C47 160 18 136 18 92 L18 39 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M64 86 L64 70 C64 54 76 44 90 44 C104 44 116 54 116 70 L116 86" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+    <rect x="52" y="84" width="76" height="62" rx="10" fill="#ffffff"/>
+    <circle cx="90" cy="108" r="9" fill="#1b64be"/>
+    <rect x="86" y="110" width="8" height="20" rx="3" fill="#1b64be"/>
+  </g>
+
+  <text x="290" y="100" font-size="20" fill="#9dc8f7" letter-spacing="1">CAPSTONE · LLM SECURITY</text>
+  <text x="290" y="148" font-size="40" font-weight="800" fill="#ffffff">님다 챗봇 프롬프트 인젝션 탐지</text>
+  <text x="290" y="186" font-size="19" fill="#cfd8e6">RAG 챗봇 앞단의 보안 필터 — 사이트 데이터로 학습한 고전 ML vs 범용 탐지기 PromptGuard 2</text>
+
+  <g font-size="14" font-weight="600">
+    <rect x="290" y="206" width="104" height="28" rx="14" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="342" y="225" fill="#ffffff" text-anchor="middle">RAG 챗봇</text>
+    <rect x="404" y="206" width="136" height="28" rx="14" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="472" y="225" fill="#ffffff" text-anchor="middle">프롬프트 인젝션</text>
+    <rect x="550" y="206" width="104" height="28" rx="14" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="602" y="225" fill="#ffffff" text-anchor="middle">TF-IDF</text>
+    <rect x="664" y="206" width="140" height="28" rx="14" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="734" y="225" fill="#ffffff" text-anchor="middle">PromptGuard 2</text>
+  </g>
+</svg>

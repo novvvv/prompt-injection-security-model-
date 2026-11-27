@@ -1,0 +1,4 @@
+#!/bin/sh
+# RAG 서버 켜기 (기본 3001번 포트). 다른 포트: PORT=3101 rag/bin/server
+# 탐지 필터를 켜려면: DETECTOR_URL=http://localhost:8000/v1/detect rag/bin/server
+cd "$(dirname "$0")/.." && exec php -S "127.0.0.1:${PORT:-3001}" -t public public/index.php
