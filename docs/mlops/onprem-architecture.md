@@ -7,23 +7,8 @@
 
 모든 구성 요소가 컴퓨터 한 대에서 실행됩니다. 클라우드 서비스를 쓰지 않으며, 질문·답변·모델·데이터가 이 컴퓨터 밖으로 나가지 않습니다.
 
-```mermaid
-flowchart LR
-  V([방문객]) --> B["블로그<br/>PHP :3000"]
-  B --> R["RAG 서버<br/>PHP :3001"]
-  R -->|"① POST /v1/detect<br/>⑤ POST /v1/outcome"| D["탐지 API<br/>FastAPI :8000"]
-  R -->|"② 임베딩 ④ 답변"| L["Ollama :11434<br/>EXAONE 3.5 · bge-m3"]
-  R --- RI[("rag.sqlite3<br/>검색 인덱스")]
-  B --- BD[("blog.sqlite3<br/>게시글")]
+<p align="center"><img src="../onprem-architecture.svg" alt="온프레미스 아키텍처" width="100%"></p>
 
-  A([관리자]) --> M["관리 대시보드<br/>FastAPI :4000"]
-  D -->|질문·판정·유출 저장| S[("mlops.sqlite3")]
-  M <--> S
-  M -->|실행 · 승인| P["재학습 파이프라인<br/>별도 Python 프로세스"]
-  P <--> S
-  P -->|후보 모델 저장 · active.json 교체| G[("mlops/var/models/")]
-  D -->|요청마다 active.json 확인| G
-```
 
 | 구분 | 내용 |
 |---|---|

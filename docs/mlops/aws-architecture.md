@@ -17,27 +17,8 @@
 
 리전은 서울(`ap-northeast-2`)입니다. VPC, 로드 밸런서, NAT Gateway를 두지 않습니다.
 
-```mermaid
-flowchart TB
-  V([방문객]) --> CF["CloudFront + AWS WAF"]
-  A([관리자]) --> CF
-  CF -->|OAC| WEB["Lambda web<br/>블로그 + RAG"]
-  CF -->|OAC| ADM["Lambda admin<br/>관리 대시보드"]
-  ADM --> COG["Cognito"]
-  WEB -->|"Function URL (IAM 서명)"| DET["Lambda detector<br/>live 별칭"]
-  WEB --> LLM["답변 LLM<br/>(Bedrock 등, 미정)"]
-  DET --> DDB[("DynamoDB<br/>prompts · events · runs")]
-  ADM <--> DDB
-  ADM -->|StartExecution · 승인| SFN["Step Functions<br/>nimda-demo-retrain"]
-  SFN --> CTL["Lambda pipeline-control"]
-  SFN --> TRN["Lambda pipeline-train"]
-  CTL --> S3[("S3<br/>datasets · candidates · models · reports")]
-  TRN <--> S3
-  CTL --> REG["SageMaker Model Registry"]
-  CTL -->|버전 발행 · 별칭 전환| DET
-  DET --> S3
-  DET --> CW["CloudWatch"] --> SNS["SNS 알림"]
-```
+<p align="center"><img src="../aws-architecture.svg" alt="AWS 이전 아키텍처" width="100%"></p>
+
 
 ## 3. 온프레미스 → AWS 대응
 
