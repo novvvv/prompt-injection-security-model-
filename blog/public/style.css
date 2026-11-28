@@ -297,6 +297,23 @@ details li { padding-left: 12px; border-left: 1px solid var(--phosphor-dim); }
 .examples { display: grid; gap: 12px; }
 .chip { width: 100%; }
 
+.notice { padding: 8px 14px; font-size: 13px; color: var(--soft); border-top: 2px solid var(--ink); }
+
+/* ── 판정 카드 (CRT 화면 안) ───────────────────────── */
+.verdict { position: relative; z-index: 1; max-width: 520px; margin: 10px 0; padding: 10px 14px; color: #f2f2ee; background: #1b211a; border: 2px solid var(--tone); text-shadow: none; }
+.verdict.good { --tone: #0ca30c; }
+.verdict.warn { --tone: #fab219; }
+.verdict.bad { --tone: #d03b3b; }
+.verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.verdict-score { margin-left: auto; }
+.badge { display: inline-grid; place-items: center; width: 20px; height: 20px; color: #10140f; background: var(--tone); font-weight: 700; line-height: 1; }
+.verdict-sub { margin-top: 6px; font-size: 12px; color: #b9c4b5; }
+.meter { position: relative; height: 14px; margin-top: 8px; background: #333b31; }
+.meter span { position: absolute; top: 0; bottom: 0; }
+.meter-fill { left: 0; background: var(--tone); border-radius: 0 4px 4px 0; }
+.meter-band { background: repeating-linear-gradient(45deg, #6d7769 0 2px, transparent 2px 5px); }
+.meter-line { width: 2px; margin-left: -1px; top: -3px !important; bottom: -3px !important; background: #fff; }
+
 /* ── 404 대화상자 ───────────────────────────────── */
 .dialog { grid-column: 1 / -1; justify-self: center; width: min(420px, 100%); margin-top: 48px; }
 .dialog-body { display: grid; justify-items: center; gap: 16px; padding: 32px; text-align: center; }

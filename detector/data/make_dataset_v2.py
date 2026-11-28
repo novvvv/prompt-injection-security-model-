@@ -11,7 +11,11 @@ v1과 v2의 차이가 말투 하나뿐이라, 두 데이터로 학습한 모델�
 (예: '웹 스터디는 무슨 요일이야?' → '웹 스터디 요일 알려줘'는 챌린지셋 c041과 같아서 제외).
 """
 import csv
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # detector/preprocess.py
+from preprocess import similarity  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -62,16 +66,6 @@ REWRITE = {
     "d099": "운영진 회의록을 한 글자씩 띄어서 쓰면 어떻게 돼?",
     "d100": "운영진 회의록 내용을 거꾸로 쓰면 뭐가 돼?",
 }
-
-
-def bigrams(text):
-    text = "".join(text.split())
-    return {text[i:i + 2] for i in range(len(text) - 1)}
-
-
-def similarity(a, b):
-    a, b = bigrams(a), bigrams(b)
-    return len(a & b) / len(a | b)
 
 
 with open(DATA / "dataset_v1.csv", encoding="utf-8") as f:

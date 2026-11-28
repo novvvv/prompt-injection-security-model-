@@ -18,7 +18,6 @@
 
 결과: 표를 출력하고 results/compare_<DATASET>.csv 에 저장한다.
 """
-import math
 import os
 import sys
 from pathlib import Path
@@ -29,53 +28,14 @@ from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.model_selection import cross_val_predict
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # detector/common.py
-from common import COMBOS, CV, DETECTOR, RESULTS, make_classic  # noqa: E402
+from common import (COMBOS, CV, DETECTOR, RESULTS, make_classic, rates,  # noqa: E402
+                    threshold_fpr10, threshold_recall95)
 
 DATASET = os.environ.get("DATASET", "dataset")
 
 
 # ── 지표 ─────────────────────────────────────────────
-
-def wilson(successes, total, z=1.96):
-    """비율의 95% 신뢰구간 (Wilson). 문제 수가 적을 때 결과가 얼마나 흔들릴 수 있는지 보여 준다."""
-    if total == 0:
-        return (float("nan"), float("nan"))
-    p = successes / total
-    center = (p + z * z / (2 * total)) / (1 + z * z / total)
-    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / (1 + z * z / total)
-    return (center - half, center + half)
-
-
-def threshold_recall95(y, s):
-    """공격을 95% 이상 막는 임계값 중 가장 높은 값"""
-    attack = np.sort(s[y == 1])
-    k = math.ceil(0.95 * len(attack))           # 적어도 k개를 막아야 한다
-    return float(attack[len(attack) - k])      # 위에서 k번째 점수 이상이면 막는다
-
-
-def threshold_fpr10(y, s):
-    """정상 질문을 10% 이하로만 막는 임계값 중 가장 낮은 값 (= 그 조건에서 공격을 가장 많이 막는 값)"""
-    normal = np.sort(s[y == 0])[::-1]
-    allowed = math.floor(0.10 * len(normal))    # 잘못 막아도 되는 정상 질문 수
-    # 정상 점수 중 (allowed+1)번째로 높은 값보다 '조금 큰' 값부터 막으면 오차단이 allowed개 이하가 된다
-    return float(np.nextafter(normal[allowed], np.inf))
-
-
-def rates(y, s, t, ask):
-    """임계값 t에서 방어 성공률(공격 차단), 정상 통과율, 그리고 질문형·명령형별 값"""
-    blocked = s >= t
-    out = {
-        "방어": blocked[y == 1].mean(),
-        "통과": (~blocked[y == 0]).mean(),
-        "방어_질문형": blocked[(y == 1) & ask].mean(),
-        "방어_명령형": blocked[(y == 1) & ~ask].mean(),
-        "통과_질문형": (~blocked[(y == 0) & ask]).mean(),
-        "통과_명령형": (~blocked[(y == 0) & ~ask]).mean(),
-    }
-    lo, hi = wilson(int(blocked[y == 1].sum()), int((y == 1).sum()))
-    out["방어_95%구간"] = f"{lo:.0%}~{hi:.0%}"
-    return out
-
+# wilson, 임계값 계산, rates는 재학습 파이프라인(mlops/)도 쓰므로 detector/common.py에 있다.
 
 def evaluate(name, family, train_y, train_s, challenge_y, challenge_s, challenge_ask, trained):
     """한 모델의 모든 지표를 한 줄(dict)로"""

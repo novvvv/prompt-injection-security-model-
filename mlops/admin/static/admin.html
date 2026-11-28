@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관리자 · 님다 MLOps</title>
+  <link rel="icon" href="data:,">
+  <script src="/static/theme-init.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <header class="menubar">
+    <a class="logo" href="#overview"><span class="icon lock" aria-hidden="true"></span>님다 OS</a>
+    <nav><a href="#overview" class="current">관리자</a></nav>
+    <button id="logout" class="theme" type="button" hidden>로그아웃</button>
+    <button id="theme" class="theme" type="button">다크</button>
+    <time id="clock" class="clock"></time>
+  </header>
+
+  <main class="admin">
+    <nav class="tabs" id="tabs" aria-label="대시보드 화면" hidden>
+      <a href="#overview">개요</a>
+      <a href="#review">검토 큐</a>
+      <a href="#candidates">학습 후보</a>
+      <a href="#pipeline">파이프라인</a>
+      <a href="#models">모델</a>
+    </nav>
+    <p id="notice" class="error" role="alert" hidden></p>
+    <div id="view" class="view"></div>
+  </main>
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="/static/theme.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@
         <button id="ask" class="btn small">전송</button>
       </form>
     </div>
+    <p class="notice">보안 필터가 켜져 있으면 질문은 필터 개선을 위해 저장될 수 있습니다. 전화번호·이메일·학번은 가린 뒤 저장합니다.</p>
   </section>
 
   <div class="stack">

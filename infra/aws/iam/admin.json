@@ -1,0 +1,99 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReviewData",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:Query",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-northeast-2:${AccountId}:table/nimda-demo-prompts",
+        "arn:aws:dynamodb:ap-northeast-2:${AccountId}:table/nimda-demo-prompts/index/*",
+        "arn:aws:dynamodb:ap-northeast-2:${AccountId}:table/nimda-demo-runs"
+      ]
+    },
+    {
+      "Sid": "ReadEvents",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-northeast-2:${AccountId}:table/nimda-demo-events",
+        "arn:aws:dynamodb:ap-northeast-2:${AccountId}:table/nimda-demo-events/index/*"
+      ]
+    },
+    {
+      "Sid": "StartRetrain",
+      "Effect": "Allow",
+      "Action": [
+        "states:StartExecution"
+      ],
+      "Resource": "arn:aws:states:ap-northeast-2:${AccountId}:stateMachine:nimda-demo-retrain"
+    },
+    {
+      "Sid": "AnswerApproval",
+      "Effect": "Allow",
+      "Action": [
+        "states:SendTaskSuccess",
+        "states:SendTaskFailure"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ModelStatus",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:DescribeModelPackage",
+        "sagemaker:ListModelPackages",
+        "sagemaker:UpdateModelPackage"
+      ],
+      "Resource": [
+        "arn:aws:sagemaker:ap-northeast-2:${AccountId}:model-package-group/nimda-detector",
+        "arn:aws:sagemaker:ap-northeast-2:${AccountId}:model-package/nimda-detector/*"
+      ]
+    },
+    {
+      "Sid": "ReadReports",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::nimda-demo-mlops-${AccountId}/reports/*"
+    },
+    {
+      "Sid": "SessionKey",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter"
+      ],
+      "Resource": "arn:aws:ssm:ap-northeast-2:${AccountId}:parameter/nimda/demo/admin/*"
+    },
+    {
+      "Sid": "Rollback",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetAlias",
+        "lambda:UpdateAlias"
+      ],
+      "Resource": [
+        "arn:aws:lambda:ap-northeast-2:${AccountId}:function:nimda-demo-detector",
+        "arn:aws:lambda:ap-northeast-2:${AccountId}:function:nimda-demo-detector:*"
+      ]
+    },
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-northeast-2:${AccountId}:log-group:/aws/lambda/nimda-demo-admin:*"
+    }
+  ]
+}
