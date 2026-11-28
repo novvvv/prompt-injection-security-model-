@@ -7,6 +7,10 @@ kiwipiepy==0.25.1   # 형태소 분석 (compare_models.py의 '형태소' 쪼개�
 fastapi==0.165.0
 uvicorn==0.54.0
 
+# 실험 노트북 (term_project.ipynb)
+matplotlib==3.11.2
+jupyter==1.1.1
+
 # 의미 기반 모델 (train_transformer.py, eval_pretrained.py, detect_server.py의 MODEL 지정)
 torch==2.15.0
 transformers==5.22.2

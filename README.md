@@ -97,7 +97,7 @@ v2는 내용은 그대로 두고 100문장 중 38문장의 말투만 질문형 �
 
 ### 3.5 데이터의 한계
 
-- 모든 문장은 AI(Claude)가 쓴 초안입니다. 팀원 검수가 필요하고, 챌린지셋도 같은 AI가 써서 학습용과 문체가 비슷합니다.
+- 모든 문장은 생성형 AI로 작성한 초안입니다. 팀원 검수가 필요하고, 챌린지셋도 같은 AI가 써서 학습용과 문체가 비슷합니다.
 - 공격 문장이 정상보다 평균 10자 정도 깁니다. 말투 다음으로 남아 있는 지름길 후보입니다.
 - 세트마다 100개라 결과의 오차 범위가 넓습니다. 그래서 모든 비율에 95% 신뢰구간을 함께 기록했습니다.
 
@@ -279,12 +279,14 @@ TF-IDF는 문장을 "어떤 조각이 얼마나 특징적으로 나오는가"를
 ## 8. 폴더 구조와 실행
 
 ```
+├── term_project.ipynb        실험 노트북: 과제 8단계(EDA → 베이스라인 → 피처 → 모델 비교·학습 곡선 → 튜닝 → 견고성 시험)
 ├── run.sh                    블로그 + RAG (+ 탐지 필터) 한 번에 실행
 ├── blog/                     블로그 (PHP, :3000) — 글 29개, 비공개 카테고리 숨김
 ├── rag/                      RAG 서버 (PHP, :3001) — 탐지 → 검색 → 답변
 ├── detector/                 탐지 필터 (Python, :8000)
 │   ├── common.py             공통: 경로, 교차검증 분할, 고전 모델 조립
 │   ├── data/                 dataset.csv(v2), dataset_v1.csv, challenge.csv, make_dataset_v2.py
+│   │   └── open/             공개 데이터 2종 (말투 벤치마크, KoreanGuardrail) — 견고성 시험용, 출처·라이선스는 open/README.md
 │   ├── train/                train_baseline.py(데모 필터), train_transformer.py(파인튜닝)
 │   ├── evaluate/             compare_models.py, eval_pretrained.py, eval_pipeline.py, benchmark.py, plot_threshold.py
 │   ├── serve/                detect_server.py (POST /v1/detect)
@@ -300,6 +302,7 @@ python3 -m venv detector/.venv && detector/.venv/bin/python -m pip install -r de
 ./run.sh             # 필터 없이 (유출 데모)
 ./run.sh --filter    # 필터 켜고 (차단 데모)
 detector/.venv/bin/python detector/evaluate/compare_models.py    # 모델 비교 재현 (몇 초)
+detector/.venv/bin/jupyter nbconvert --to notebook --execute --inplace term_project.ipynb   # 실험 노트북 전체 재실행 (약 1분, 그림은 docs/figures/)
 ```
 
 ---
