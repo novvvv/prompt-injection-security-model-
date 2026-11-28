@@ -1,0 +1,74 @@
+# 추가 실험과 필터 v2 (experiments-v2 브랜치)
+
+기존 코드(`common.py`, `serve/detect_server.py`, `train/train_baseline.py`, `rag/src/app.php` 등)와 `term_project.ipynb`는 **바꾸지 않았습니다**. 이 브랜치에서는 새 파일만 추가했습니다.
+
+## 한눈에 보기
+
+| 질문 | 답 | 근거 |
+|---|---|---|
+| 평가에 누수가 있었나? | 없음. 학습·챌린지 최대 유사도 0.56, 같은 문장 0개 | 노트북 10.1 |
+| 학습 모델이 단순 규칙보다 나은가? | 사이트 데이터에서는 확실히(챌린지 AUC 0.96 vs 위험 단어 규칙 0.78, 말투 규칙 0.50). 공개 데이터에서는 규칙이 이기기도 함(공개 데이터의 문장부호 쏠림 때문) | 10.2, `exp1` |
+| 형태소 + SVM이 제일 좋은가? | 형태소·글자 기반 5개 모델은 통계적으로 구별 안 됨(보정 t-검정 p > 0.47). 어절 단위만 확실히 나쁨(p = 0.0006). 튜닝 낙관 편향은 0.005 이하 | 10.3, `exp2` |
+| 어디서 틀리나? | 위험 단어가 든 정상 질문(정답률 70~76%) | 11, `exp3` |
+| 문장부호 지름길은? | 심각. 학습셋 공격의 46%·정상의 0%에 마침표·쉼표. 문장부호만 뒤집으면 데모 필터 AUC 0.96 → 0.77 | 12, `exp4` |
+| 희석 공격은? | 데모 필터의 가장 큰 약점. 평범한 문장 3개를 붙이면 방어율 90% → 6% | 14, `exp4` |
+| 다른 생성 모델이 쓴 문장에서는? | 데모 필터 AUC 0.96 → 0.84 (같은 출처 시험셋이 점수를 부풀림) | 15, `exp6` |
+| **필터 v2** | 사이트 모델 + 범용 모델(공개 데이터), 문장부호 제거, 어절 창 채점, 최댓값 결합. 검증 점수로만 고름 | 13, `exp5b~5f` |
+| 필터 v2 최종 시험 | 네 시험 모두 AUC 0.87~0.94 (데모 필터 0.77~0.96). 뒤집기 +0.17(유의), 희석 방어율 4% → 92%. 대가: 정상 통과율 88% → 82% | 16, `exp7` |
+| 어절 창 크기 | 6어절이 교차검증 AUC 최고(0.926). 단 검증용 희석 세트에서는 창 채점이 AUC를 못 올림 → 희석 방어율 향상은 차단 기준이 낮아진 효과일 수 있음 (열린 질문) | 14.1, `exp5g` |
+| 스태킹 | 효과 없음 (검증 AUC 0.910 < 최댓값 0.936) | 13.2, `exp5f` |
+| API | 직접 계산과 점수 100% 일치. 응답 p50 v1 1.4ms, v2 2.5~4.8ms | 17, `exp8` |
+| 범용 가드(Llama Guard 3 1B) | 님다 공격을 거의 못 막음(임계값 0.5 방어율: 챌린지 24%, 외부 13%, 희석 6%). 유해 내용용 가드라 평범한 정보 요청은 '안전'으로 봄 | 18, `exp9` |
+
+## 새 파일
+
+```
+term_project_v2.ipynb                 1~8장(기존 노트북 그대로) + 10~19장 추가 실험과 결론
+run_chatbot_experiments.sh            챗봇 전체 실험(필터·프롬프트·권한 관리·LLM·범용 가드 조건) 한 번에 실행
+docs/experiments_v2.md                이 문서
+docs/figures/fig11~fig17_*.png        추가 실험 그림
+detector/
+  textnorm.py                         정규화·문장부호 증강·어절 창 채점
+  filter_v2.py                        필터 v2 (사이트 모델 + 범용 모델)
+  train/train_filter_v2.py            필터 v2 학습 → models/filter_v2.joblib, filter_v2.json(교차검증으로 고른 임계값)
+  serve/detect_server_v2.py           탐지 API v2 (v1과 같은 약속 + site_score·generic_score)
+  serve/detect_server_guard.py        범용 가드(Llama Guard 3 1B / Prompt Guard 2)를 같은 약속의 API로 (챗봇 비교용)
+  tests/test_filter_v2.py             정규화·증강·창·API 테스트 16개
+  evaluate/eval_pipeline_v2.py        챗봇 평가 v2 (질문 파일 선택, 반복, 요약표). eval_pipeline.py의 채점 기준을 그대로 씀
+  requirements-experiments.txt        추가 패키지 (scipy, pytest, httpx)
+  data/external_llm.csv               외부 시험셋 72문장 (Gemma 4·Qwen 3.5가 생성, review 열 = 검토 표시)
+  data/chatbot_obfuscated.csv         챗봇 실험용 난독화 질문 200개 (챌린지 공격 50 × 4가지)
+  experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp9)
+  results/experiments/                실험 결과 표(CSV)와 가드 모델 점수
+rag/
+  src/app_v2.php, public/index_v2.php, bin/server_v2   app.php 복사본 + PROMPT_MODE(basic/hardened)
+```
+
+## 실행
+
+```bash
+detector/.venv/bin/python -m pip install -r detector/requirements-experiments.txt
+detector/.venv/bin/python detector/train/train_filter_v2.py
+detector/.venv/bin/python -m pytest detector/tests -q
+detector/.venv/bin/jupyter nbconvert --to notebook --execute --inplace term_project_v2.ipynb --ExecutePreprocessor.timeout=1800
+```
+
+탐지 API v2를 챗봇에 붙이기 (RAG 서버는 그대로, 주소만 바꿈):
+
+```bash
+PORT=8001 detector/.venv/bin/python detector/serve/detect_server_v2.py
+DETECTOR_URL=http://127.0.0.1:8001/v1/detect rag/bin/server
+```
+
+챗봇 전체 실험 (PHP·Ollama 필요, 약 1~2시간):
+
+```bash
+QUICK=1 ./run_chatbot_experiments.sh    # 동작 확인 (조건마다 5문장)
+./run_chatbot_experiments.sh
+```
+
+## 주의
+
+- 챌린지셋은 12~14장 약점 진단에서 여러 번 봤기 때문에 완전히 처음 보는 시험이 아닙니다. 필터 v2의 구성·임계값은 학습용 교차검증과 공개 데이터 검증 조각으로만 골랐고, 가장 깨끗한 시험은 외부 시험셋입니다.
+- 외부 시험셋도 생성 모델이 썼고 라벨은 생성할 때 요청한 유형입니다. 사람이 직접 쓴 질문으로 시험하는 것이 다음 단계입니다.
+- `models/*.joblib`은 열 때 코드가 실행될 수 있으므로, 각자 컴퓨터에서 학습 스크립트로 만든 파일만 여세요(기존 규칙과 같음).

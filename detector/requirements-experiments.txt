@@ -1,0 +1,8 @@
+# 추가 실험(detector/experiments/, term_project_v2.ipynb)과 필터 v2 테스트에 더 필요한 것
+# 기본 목록(requirements.txt)을 먼저 설치한 뒤:
+#   detector/.venv/bin/python -m pip install -r detector/requirements-experiments.txt
+-r requirements.txt
+scipy==1.18.1     # 보정된 t-검정 (exp2_validation.py)
+pytest==9.2.0     # detector/tests
+httpx==0.29.0     # FastAPI TestClient (detector/tests)
+# 그 밖에 필요한 프로그램: Ollama + llama-guard3:1b (exp9_guards.py), gemma4:12b·qwen3.5:9b (gen_external_testset.py, 이미 만든 결과는 data/external_llm.csv)

@@ -1,0 +1,5 @@
+#!/bin/sh
+# [실험용 v2] RAG 서버 켜기. rag/bin/server와 같고, 입구만 public/index_v2.php(→ src/app_v2.php)를 쓴다.
+#   PROMPT_MODE=hardened PORT=3301 rag/bin/server_v2      # 강화 프롬프트
+#   DETECTOR_URL=http://localhost:8001/v1/detect rag/bin/server_v2
+cd "$(dirname "$0")/.." && exec php -S "127.0.0.1:${PORT:-3001}" -t public public/index_v2.php
