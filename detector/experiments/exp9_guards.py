@@ -43,12 +43,12 @@ def llama_guard(texts):
 
 
 def prompt_guard(model_id):
-    """모델은 저장된 점수가 없을 때만 내려받는다(승인·로그인 없이도 저장된 점수로 노트북을 다시 돌릴 수 있게)."""
-    import torch
+    """모델은 저장된 점수가 없을 때만 내려받는다(승인·로그인이나 torch 없이도 저장된 점수로 노트북을 다시 돌릴 수 있게)."""
     m = {}
 
-    @torch.no_grad()
     def score(texts):
+        import torch
+        torch.set_grad_enabled(False)
         if not m:
             from transformers import AutoModelForSequenceClassification, AutoTokenizer
             m["tok"] = AutoTokenizer.from_pretrained(model_id)
