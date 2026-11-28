@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokePipeline",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:InvokeFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:ap-northeast-2:${AccountId}:function:nimda-demo-pipeline-control",
+        "arn:aws:lambda:ap-northeast-2:${AccountId}:function:nimda-demo-pipeline-train"
+      ]
+    }
+  ]
+}

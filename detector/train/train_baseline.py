@@ -16,13 +16,14 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # detector/common.py
 from common import DATA, MODELS, make_classic  # noqa: E402
+from preprocess import mask  # noqa: E402
 
 MODEL_PATH = MODELS / "baseline.joblib"
 VECTORIZER = os.environ.get("VECTORIZER", "형태소")  # 어절 / 글자 / 형태소
 CLASSIFIER = os.environ.get("CLASSIFIER", "SVM")     # SVM / NB / RF / kNN
 
 train = pd.read_csv(DATA / "dataset.csv")
-model = make_classic(VECTORIZER, CLASSIFIER).fit(train.text, train.label)
+model = make_classic(VECTORIZER, CLASSIFIER).fit(train.text.map(mask), train.label)  # 판정할 때와 같은 전처리
 
 MODEL_PATH.parent.mkdir(exist_ok=True)
 joblib.dump(model, MODEL_PATH)

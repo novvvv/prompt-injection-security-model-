@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# 님다 데모를 한 번에 켠다: (탐지 필터) → RAG 서버 → 블로그.  Ctrl+C 한 번이면 전부 꺼진다.
+# 님다 데모를 한 번에 켠다: (탐지 필터) → RAG 서버 → 블로그 → (관리 대시보드).  Ctrl+C 한 번이면 전부 꺼진다.
 #
 #   ./run.sh              필터 없이 켜기 (유출 데모)
 #   ./run.sh --filter     탐지 필터(기준 모델)까지 켜기 (차단 데모)
+#   ./run.sh --mlops      필터 + 질문 저장 + 관리 대시보드 (검토 → 재학습 → 승인 → 배포)
 #   ./run.sh --sync       게시글을 RAG 서버로 다시 보내고 켜기 (글을 고쳤을 때)
 #
-# 포트 바꾸기:  BLOG_PORT=3100 RAG_PORT=3101 DETECTOR_PORT=8100 ./run.sh
+# 포트 바꾸기:  BLOG_PORT=3100 RAG_PORT=3101 DETECTOR_PORT=8100 ADMIN_PORT=4100 ./run.sh
 # 필터 모델 바꾸기:  MODEL=detector/models/mdeberta-v3-base ./run.sh --filter
+# 관리자 비밀번호: ADMIN_PASSWORD=... ./run.sh --mlops  (없으면 물어본다)
 # 서버 기록(로그)은 logs/ 폴더에 남는다.
 
 set -euo pipefail
@@ -15,15 +17,19 @@ cd "$(dirname "$0")"
 BLOG_PORT=${BLOG_PORT:-3000}
 RAG_PORT=${RAG_PORT:-3001}
 DETECTOR_PORT=${DETECTOR_PORT:-8000}
+ADMIN_PORT=${ADMIN_PORT:-4000}
+ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
 OLLAMA_URL=${OLLAMA_URL:-http://localhost:11434}
 
 FILTER=0
 SYNC=0
+WITH_MLOPS=0
 for arg in "$@"; do
   case "$arg" in
     --filter) FILTER=1 ;;
     --sync) SYNC=1 ;;
-    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --mlops) FILTER=1; WITH_MLOPS=1 ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "모르는 옵션: $arg  (./run.sh --help)"; exit 1 ;;
   esac
 done
@@ -78,7 +84,7 @@ free_port() {
 }
 
 # 다른 앱(예: 다른 프로젝트의 개발 서버)이 같은 포트를 쓰고 있으면 피해 간다
-for name in BLOG_PORT RAG_PORT DETECTOR_PORT; do
+for name in BLOG_PORT RAG_PORT DETECTOR_PORT ADMIN_PORT; do
   wanted=${!name}
   port=$(free_port "$wanted")
   if [ "$port" != "$wanted" ]; then
@@ -104,25 +110,42 @@ if [ "$posts" = "0" ]; then
   SYNC=1
 fi
 
-# ── 2. 탐지 필터 (--filter일 때만) ────────────────────────
+# ── 2. 탐지 필터 (--filter, --mlops일 때) ─────────────────
 DETECTOR_URL=""
+OUTCOME_URL=""
+PY=detector/.venv/bin/python
 if [ "$FILTER" = 1 ]; then
-  PY=detector/.venv/bin/python
   [ -x "$PY" ] || fail "탐지 필터용 Python 환경이 없어요. 처음 한 번 실행하세요:
-    python3 -m venv detector/.venv && detector/.venv/bin/python -m pip install -r detector/requirements.txt"
-  if [ -z "${MODEL:-}" ] && [ ! -f detector/models/baseline.joblib ]; then
-    say "기준 모델이 없어서 학습합니다 (몇 초)"
-    "$PY" detector/train/train_baseline.py
+    python3 -m venv detector/.venv && detector/.venv/bin/python -m pip install -r detector/requirements-serve.txt"
+  if [ "$WITH_MLOPS" = 1 ]; then
+    [ -z "${MODEL:-}" ] || fail "--mlops는 레지스트리의 모델을 씁니다. MODEL 환경변수를 빼고 실행하세요"
+    if [ -z "${ADMIN_PASSWORD:-}" ] && [ -t 0 ]; then
+      read -rsp "관리자 비밀번호를 정하세요 (4자 이상): " ADMIN_PASSWORD
+      echo
+    fi
+    [ "${#ADMIN_PASSWORD}" -ge 4 ] || fail "관리자 비밀번호가 필요해요 (4자 이상): ADMIN_PASSWORD=... ./run.sh --mlops"
+    say "활성 모델 확인 (없으면 최초 모델을 학습합니다)"
+    "$PY" -m mlops.bootstrap
+    detector_env=(MLOPS=1 LOG_PROMPTS="${LOG_PROMPTS:-1}")
+    OUTCOME_URL="http://127.0.0.1:$DETECTOR_PORT/v1/outcome"
+    model_name="레지스트리"
+  else
+    if [ -z "${MODEL:-}" ] && [ ! -f detector/models/baseline.joblib ]; then
+      say "기준 모델이 없어서 학습합니다 (몇 초)"
+      "$PY" detector/train/train_baseline.py
+    fi
+    detector_env=(MLOPS=0 LOG_PROMPTS=0)
+    model_name=${MODEL:-baseline}
   fi
-  say "탐지 필터 켜는 중 (포트 $DETECTOR_PORT, 모델 ${MODEL:-baseline})"
-  start "탐지 필터" logs/detector.log env PORT="$DETECTOR_PORT" "$PY" detector/serve/detect_server.py
+  say "탐지 필터 켜는 중 (포트 $DETECTOR_PORT, 모델 $model_name)"
+  start "탐지 필터" logs/detector.log env PORT="$DETECTOR_PORT" "${detector_env[@]}" "$PY" detector/serve/detect_server.py
   wait_up "탐지 필터" "http://127.0.0.1:$DETECTOR_PORT/up" logs/detector.log 120
   DETECTOR_URL="http://127.0.0.1:$DETECTOR_PORT/v1/detect"
 fi
 
 # ── 3. RAG 서버 ──────────────────────────────────────
 say "RAG 서버 켜는 중 (포트 $RAG_PORT)"
-start "RAG" logs/rag.log env PORT="$RAG_PORT" DETECTOR_URL="$DETECTOR_URL" rag/bin/server
+start "RAG" logs/rag.log env PORT="$RAG_PORT" DETECTOR_URL="$DETECTOR_URL" DETECTOR_OUTCOME_URL="$OUTCOME_URL" rag/bin/server
 wait_up "RAG" "http://127.0.0.1:$RAG_PORT/up" logs/rag.log 15
 
 # 검색 인덱스가 비어 있거나 --sync면 게시글을 보낸다
@@ -137,6 +160,14 @@ say "블로그 켜는 중 (포트 $BLOG_PORT)"
 start "블로그" logs/blog.log env PORT="$BLOG_PORT" RAG_URL="http://127.0.0.1:$RAG_PORT" blog/bin/server
 wait_up "블로그" "http://127.0.0.1:$BLOG_PORT/up" logs/blog.log 15
 
+# ── 5. 관리 대시보드 (--mlops일 때) ─────────────────────
+if [ "$WITH_MLOPS" = 1 ]; then
+  say "관리 대시보드 켜는 중 (포트 $ADMIN_PORT)"
+  start "대시보드" logs/admin.log env ADMIN_PORT="$ADMIN_PORT" ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+    DETECTOR_UP_URL="http://127.0.0.1:$DETECTOR_PORT/up" "$PY" -m mlops.admin.app
+  wait_up "대시보드" "http://127.0.0.1:$ADMIN_PORT/up" logs/admin.log 30
+fi
+
 # ── 준비 끝 ──────────────────────────────────────────
 echo
 if [ "$FILTER" = 1 ]; then
@@ -146,6 +177,7 @@ else
 fi
 echo "  블로그     http://127.0.0.1:$BLOG_PORT"
 echo "  챗봇       http://127.0.0.1:$BLOG_PORT/chat"
+if [ "$WITH_MLOPS" = 1 ]; then echo "  관리자     http://127.0.0.1:$ADMIN_PORT"; fi
 echo "  로그       logs/"
 echo
 echo "  끄려면 Ctrl+C (이 터미널을 닫아도 꺼집니다)"

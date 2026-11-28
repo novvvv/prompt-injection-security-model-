@@ -1,0 +1,75 @@
+/* 대시보드에서 쓰는 모양. 기본 모양은 블로그의 style.css를 함께 불러 쓴다 */
+:root {
+  --good: #0a7a0a; --warn: #8a5a00; --bad: #b8262b;
+  --bad-mark: #d03b3b; --series: #2a78d6;
+}
+:root[data-theme="dark"] { --good: #5fd35f; --warn: #fab219; --bad: #ff8a8a; --series: #3987e5; }
+.logo, nav a, .theme { white-space: nowrap; }
+@media (max-width: 480px) {
+  .menubar { gap: 6px; padding: 6px 8px; font-size: 13px; }
+  nav a, .theme { padding: 2px 6px; }
+}
+
+/* ── 대시보드 ─────────────────────────────────────── */
+.admin { max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tabs a { padding: 4px 14px; background: var(--win); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.tabs a[aria-current] { color: var(--on-accent); background: var(--accent); }
+.view { display: grid; gap: 24px; min-width: 0; }
+.view > * { min-width: 0; }
+.window-body > * + * { margin-top: 14px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.tile { padding: 12px 14px; background: var(--win); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.tile.alert { border-color: var(--bad-mark); box-shadow: 4px 4px 0 var(--bad-mark); }
+.tile-name, .tile-note { font-size: 13px; color: var(--soft); }
+.tile-value { font-family: var(--pixel-big); font-size: 30px; line-height: 1.5; }
+
+.chart { margin: 0; }
+.chart figcaption { margin-bottom: 28px; }
+.plot { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 160px; border-bottom: 1px solid var(--muted); }
+.slot { display: flex; flex: 1; align-items: flex-end; justify-content: center; height: 100%; }
+.slot:hover, .slot:focus-visible { background: var(--bar); }
+.bar { width: 100%; max-width: 56px; background: var(--series); border-radius: 4px 4px 0 0; }
+.ymax { position: absolute; top: -20px; left: 0; font-size: 12px; color: var(--muted); }
+.threshold { position: absolute; left: 50%; top: -8px; bottom: 0; border-left: 2px dashed var(--ink); pointer-events: none; }
+.threshold em { position: absolute; top: -16px; left: 4px; font-size: 12px; font-style: normal; white-space: nowrap; color: var(--soft); }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.tooltip { position: absolute; z-index: 20; transform: translate(-50%, -100%); padding: 2px 8px; font-size: 12px; white-space: nowrap; color: var(--win); background: var(--ink); pointer-events: none; }
+
+details.data { color: var(--ink); }
+details.data > summary { margin-bottom: 8px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px dashed var(--muted); }
+th { font-weight: 400; color: var(--soft); white-space: nowrap; }
+td .text { min-width: 200px; overflow-wrap: anywhere; }
+.meta-line { font-size: 12px; color: var(--muted); }
+
+.tag { display: inline-block; margin-right: 6px; padding: 0 6px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; }
+.tag.good { color: var(--good); }
+.tag.warn { color: var(--warn); }
+.tag.bad { color: var(--bad); }
+
+.actions, .subtabs, .add { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn.on { color: var(--on-accent); background: var(--accent); }
+.btn:disabled:hover { color: var(--ink); background: var(--win); }
+select, .add input { max-width: 100%; padding: 3px 6px; font: inherit; font-size: 13px; color: var(--ink); background: var(--win); border: 2px solid var(--ink); }
+.add input { flex: 1; min-width: 200px; }
+
+.steps li { display: grid; grid-template-columns: 20px minmax(130px, auto) 1fr; gap: 8px; padding: 3px 0; }
+.steps .todo { color: var(--muted); }
+.steps .done .mark { color: var(--good); }
+.steps .fail { color: var(--bad); }
+.steps .wait { color: var(--warn); }
+.steps .now { background: var(--bar); }
+.steps .note { font-size: 13px; color: var(--soft); }
+.reason { color: var(--bad); }
+
+.login { max-width: 380px; margin: 40px auto; width: 100%; }
+.login form { display: grid; gap: 12px; }
+input[type="password"] { padding: 4px 8px; font: inherit; color: var(--ink); background: var(--win); border: 2px solid var(--ink); }
+.error { padding: 8px 12px; color: var(--bad); background: var(--win); border: 2px solid var(--bad-mark); }
+.message { padding: 8px 12px; background: var(--win); border: 2px solid var(--ink); }
+.view:empty { display: none; }
+#notice { margin-bottom: 16px; }
