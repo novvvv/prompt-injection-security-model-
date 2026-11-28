@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadInputs",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::nimda-demo-mlops-${AccountId}/datasets/*",
+        "arn:aws:s3:::nimda-demo-mlops-${AccountId}/models/*"
+      ]
+    },
+    {
+      "Sid": "WriteCandidates",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::nimda-demo-mlops-${AccountId}/candidates/*",
+        "arn:aws:s3:::nimda-demo-mlops-${AccountId}/reports/*"
+      ]
+    },
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-northeast-2:${AccountId}:log-group:/aws/lambda/nimda-demo-pipeline-train:*"
+    }
+  ]
+}

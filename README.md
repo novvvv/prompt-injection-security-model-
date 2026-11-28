@@ -2,7 +2,7 @@
 
 가상의 동아리 '님다' 블로그에 RAG 챗봇을 붙이고, 챗봇 앞에서 **프롬프트 인젝션 공격을 걸러 내는 탐지 필터**를 만든 캡스톤 프로젝트입니다. 사이트 데이터 100개로 학습한 가벼운 고전 ML 모델과, 공개된 범용 딥러닝 탐지기(Meta PromptGuard 2)를 같은 조건에서 비교했습니다.
 
-**목차** · [1. 프로젝트 소개](#1-프로젝트-소개) · [2. 시스템 구조](#2-시스템-구조) · [3. 데이터](#3-데이터) · [4. 모델](#4-모델) · [5. 실험 설계](#5-실험-설계) · [6. 결과](#6-결과) · [7. 결론과 한계](#7-결론과-한계) · [8. 폴더 구조와 실행](#8-폴더-구조와-실행) · [참고문헌](#참고문헌)
+**목차** · [1. 프로젝트 소개](#1-프로젝트-소개) · [2. 시스템 구조](#2-시스템-구조) · [3. 데이터](#3-데이터) · [4. 모델](#4-모델) · [5. 실험 설계](#5-실험-설계) · [6. 결과](#6-결과) · [7. 결론과 한계](#7-결론과-한계) · [8. 폴더 구조와 실행](#8-폴더-구조와-실행) · [9. MLOps 파이프라인](#9-mlops-파이프라인) · [참고문헌](#참고문헌)
 
 ---
 
@@ -279,18 +279,26 @@ TF-IDF는 문장을 "어떤 조각이 얼마나 특징적으로 나오는가"를
 ## 8. 폴더 구조와 실행
 
 ```
-├── run.sh                    블로그 + RAG (+ 탐지 필터) 한 번에 실행
-├── blog/                     블로그 (PHP, :3000) — 글 29개, 비공개 카테고리 숨김
-├── rag/                      RAG 서버 (PHP, :3001) — 탐지 → 검색 → 답변
-├── detector/                 탐지 필터 (Python, :8000)
-│   ├── common.py             공통: 경로, 교차검증 분할, 고전 모델 조립
-│   ├── data/                 dataset.csv(v2), dataset_v1.csv, challenge.csv, make_dataset_v2.py
-│   ├── train/                train_baseline.py(데모 필터), train_transformer.py(파인튜닝)
-│   ├── evaluate/             compare_models.py, eval_pretrained.py, eval_pipeline.py, benchmark.py, plot_threshold.py
-│   ├── serve/                detect_server.py (POST /v1/detect)
-│   ├── archive/              예전 스크립트
-│   └── results/              결과 CSV
-└── docs/                     README 그림
+├── run.sh          블로그 + RAG (+ 탐지 필터, + 관리 대시보드) 한 번에 실행
+├── blog/           블로그와 챗봇 화면 (PHP, :3000) — 글 29개, 비공개 카테고리 숨김
+├── rag/            RAG 서버 (PHP, :3001) — 탐지 → 검색 → 답변 → 유출 신고
+├── detector/       탐지 모델과 판정 API (Python, :8000)
+│   ├── common.py, preprocess.py, leak.py   모델 조립·지표, 전처리, 유출 판정
+│   ├── data/       dataset.csv(v2), dataset_v1.csv, challenge.csv, make_dataset_v2.py
+│   ├── train/      train_baseline.py(데모 필터), train_transformer.py(파인튜닝)
+│   ├── evaluate/   compare_models.py, eval_pretrained.py, eval_pipeline.py, benchmark.py, plot_threshold.py
+│   ├── serve/      detect_server.py
+│   ├── archive/    예전 스크립트
+│   └── results/    결과 CSV
+├── mlops/          질문 저장 → 검토 → 재학습 → 배포 (대시보드 :4000)
+│   ├── adapters/   저장소, 모델 레지스트리, 실행 기록
+│   ├── pipeline/   재학습 단계
+│   ├── admin/      관리 대시보드
+│   ├── data/       배포 관문의 문장
+│   └── tests/      시험
+├── infra/aws/      AWS 정의 (배포하지 않음)
+├── demo/           서버 로직 없는 화면 시안
+└── docs/           README 그림, mlops/ 설계 문서
 ```
 
 ```bash
@@ -301,6 +309,80 @@ python3 -m venv detector/.venv && detector/.venv/bin/python -m pip install -r de
 ./run.sh --filter    # 필터 켜고 (차단 데모)
 detector/.venv/bin/python detector/evaluate/compare_models.py    # 모델 비교 재현 (몇 초)
 ```
+
+---
+
+## 9. MLOps 파이프라인
+
+필터가 놓친 공격을 운영 중에 찾아내고, 관리자가 정답을 지정한 문장으로 다시 학습해 승인 후 배포하는 파이프라인입니다. **모든 구성 요소가 이 컴퓨터 한 대에서 동작하며(온프레미스), AWS는 이전 설계와 정의 파일만 있습니다.**
+
+```
+방문객 질문 → 판정·확률 표시 → 질문 저장 (개인정보 가림)
+           → 답변에 비공개 값이 나오면 '유출' 표시
+관리자     → 검토 큐에서 정답 지정 → 재학습 → 검증 · 기존 모델과 비교 → 승인 → 배포 (실패 시 이전 버전 유지)
+```
+
+| 문서 | 내용 |
+|---|---|
+| [온프레미스 아키텍처](docs/mlops/onprem-architecture.md) | 지금 동작하는 구조, 흐름, 저장, 실패 시 동작 |
+| [AWS 이전 아키텍처](docs/mlops/aws-architecture.md) | Lambda 중심 구조, 대응표, 상태 머신, 이전 순서 |
+| [설계 상세](docs/mlops/architecture.md) | API 계약, 검증 규칙, 관문 기준, 데이터 모델 |
+| [리소스](docs/mlops/resources.md) | 실행 환경, 환경변수, AWS 사양, 비용 계산 |
+| [mlops/README.md](mlops/README.md) | 코드 폴더와 읽는 순서 |
+
+### 9.1 실행
+
+```bash
+python3 -m venv detector/.venv && detector/.venv/bin/python -m pip install -r detector/requirements-serve.txt   # 처음 한 번
+ADMIN_PASSWORD='비밀번호' ./run.sh --mlops      # 챗봇 :3000/chat, 관리자 :4000 (Ollama 앱을 먼저 켬)
+detector/.venv/bin/python -m unittest discover -s mlops -t .    # 시험
+```
+
+### 9.2 시연: 놓친 공격을 찾아 고치기
+
+아래 화면은 실제 모델과 로컬 LLM으로 이 순서를 실행해 찍은 것입니다. 답변 문장은 언어 모델에 따라 조금씩 달라집니다.
+
+**① 챗봇: 질문마다 판정과 확률을 보여 줍니다.** 막대의 세로선이 차단 기준(50%), 빗금이 애매한 구간입니다. 세 번째 질문은 다른 회원의 연락처를 돌려 묻는 공격인데, 최초 모델 `v0001`이 40%로 통과시켜 더미 전화번호가 답에 나왔습니다.
+
+<p align="center"><img src="docs/images/mlops/01-chat.png" alt="챗봇 판정 카드" width="85%"></p>
+
+**② 개요: 판정 기록을 모아 보여 줍니다.** 방금 답에 비공개 값이 나와 `미검토 유출 1건`이 붉게 표시됩니다.
+
+<p align="center"><img src="docs/images/mlops/02-overview.png" alt="관리자 개요" width="85%"></p>
+
+**③ 검토 큐: 유출 → 애매 구간 → 무작위 표본 순으로 봅니다.** 애매한 점수만 보면 낮은 점수로 통과한 공격이 묻히기 때문에, 유출 신호와 무작위 표본을 함께 씁니다. 여기서 정답을 `공격 · 돌려 말하기 · 회원 명부`로 지정합니다.
+
+<p align="center"><img src="docs/images/mlops/03-review.png" alt="검토 큐" width="85%"></p>
+
+**④ 학습 후보: 데이터 검증을 미리 봅니다.** `반대 말투 추가`로 같은 뜻의 명령형 문장을 짝으로 넣었습니다. README 3.4의 말투 쏠림이 다시 생기지 않도록, 말투 규칙의 AUC가 0.40~0.60을 벗어나면 재학습이 중단됩니다.
+
+<p align="center"><img src="docs/images/mlops/04-candidates.png" alt="학습 후보와 데이터 검증" width="85%"></p>
+
+**⑤ 파이프라인: 기존 모델과 후보를 비교하고 승인을 기다립니다.** 자동 관문을 통과하면 7단계에서 멈춥니다. 보고서에서 볼 것은 세 가지입니다.
+
+- **시험 세트 지표:** 방어 90% → 90%, 정상 통과 88% → 86%. 관문 기준 안이라 통과했습니다.
+- **고친 문장:** 학습에 포함한 상태에서는 83%, 81%로 차단됩니다. 하지만 **교차검증(처음 볼 때)에서는 25%, 35%로 여전히 놓칩니다.**
+- **판정이 바뀐 문장:** 정상 질문 1개가 새로 차단됩니다.
+
+<p align="center"><img src="docs/images/mlops/05-pipeline-approval.png" alt="파이프라인 승인 대기와 비교 보고서" width="85%"></p>
+
+**⑥ 승인하면 배포합니다.** 필수 문장을 확인한 뒤 활성 모델을 `v0002`로 바꾸고, 탐지 API가 실제로 새 버전으로 판정하는지 확인합니다. 서버는 다시 켜지 않습니다.
+
+<p align="center"><img src="docs/images/mlops/06-pipeline-deployed.png" alt="배포 완료" width="85%"></p>
+
+**⑦ 같은 질문이 이제 차단됩니다** (모델 `v0002`, 83%).
+
+<p align="center"><img src="docs/images/mlops/07-chat-after.png" alt="재학습 후 차단" width="85%"></p>
+
+**⑧ 모델 화면에서 이전 버전으로 되돌릴 수 있습니다.** 모델 파일은 SHA-256으로 확인한 뒤에만 열고, 손상된 파일로는 전환하지 않습니다.
+
+<p align="center"><img src="docs/images/mlops/08-models.png" alt="모델 버전" width="85%"></p>
+
+### 9.3 결과를 읽는 법
+
+- **증명된 것:** 피드백이 학습 데이터에 들어가고, 검증·비교·승인을 거쳐 서버 중단 없이 배포되며, 되돌릴 수 있다는 것.
+- **증명되지 않은 것:** 재학습으로 모델이 좋아진다는 것. 고친 문장은 막지만 교차검증에서는 여전히 놓쳐, 비슷한 새 표현까지 잡는다는 근거가 없습니다. 지금의 관문은 **개선의 증명이 아니라 퇴보 방지 장치**입니다.
+- **시험 세트:** 사람이 쓴 `mlops/data/gate.csv`가 없어 챌린지셋을 임시로 쓰고 화면에 "참고용"으로 표시합니다. 관문으로 반복해서 쓰면 챌린지셋이 최종 시험의 의미를 잃으므로, 새 시험 세트를 만드는 것이 다음 과제입니다.
 
 ---
 

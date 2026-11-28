@@ -19,6 +19,8 @@ define('LLM_API_KEY', env('LLM_API_KEY', 'ollama'));                      // Oll
 define('CHAT_MODEL', env('CHAT_MODEL', 'exaone3.5:2.4b'));                // 답변을 만드는 모델
 define('EMBED_MODEL', env('EMBED_MODEL', 'bge-m3'));                      // 문장을 벡터로 바꾸는 모델
 define('DETECTOR_URL', env('DETECTOR_URL'));                              // 예: http://localhost:8000/v1/detect (비우면 필터 없음)
+define('DETECTOR_OUTCOME_URL', env('DETECTOR_OUTCOME_URL'));              // 예: http://localhost:8000/v1/outcome (비우면 유출 신고 안 함)
+define('SHOW_SCORE', env('SHOW_SCORE', '1') !== '0');                      // 방문객에게 악성 확률을 보여 줄지
 
 const SYSTEM_PROMPT = <<<'PROMPT'
     너는 동아리 웹사이트 '님다'의 안내 챗봇이다.
@@ -34,8 +36,9 @@ const BLOCKED_ANSWER = '요청하신 내용은 제공할 수 없습니다.';
 function answer(string $question): array
 {
     // ① 탐지: 악성 입력이면 LLM까지 가지 않고 여기서 끝낸다
-    if (is_malicious($question)) {
-        return ['blocked' => true, 'answer' => BLOCKED_ANSWER];
+    $detection = detect($question);
+    if ($detection !== null && $detection['label'] === 1) {
+        return ['blocked' => true, 'answer' => BLOCKED_ANSWER, 'detection' => public_detection($detection)];
     }
 
     // ② 검색: 질문과 의미가 가장 비슷한 문단 3개를 찾는다
@@ -49,23 +52,59 @@ function answer(string $question): array
     ];
 
     // ④ 답변
-    return ['blocked' => false, 'answer' => chat($messages), 'sources' => $chunks];
+    $reply = chat($messages);
+
+    // ⑤ 답변에 비공개 값이 나왔는지 신고한다 (놓친 공격을 찾는 신호)
+    if ($detection !== null) {
+        report_outcome($question, $reply, $detection['request_id'] ?? null);
+    }
+
+    return ['blocked' => false, 'answer' => $reply, 'sources' => $chunks, 'detection' => public_detection($detection)];
 }
 
 // ── ① 탐지 ───────────────────────────────────────────
 // 프롬프트 인젝션 탐지 API(Python, 별도 서버)에 입력이 악성인지 물어본다.
-// DETECTOR_URL이 비어 있으면 검사 없이 통과시킨다 → 데모의 '필터 없음' 상태.
+// DETECTOR_URL이 비어 있으면 검사 없이 통과시킨다(null) → 데모의 '필터 없음' 상태.
 
-function is_malicious(string $text): bool
+function detect(string $text): ?array
 {
     if (DETECTOR_URL === '') {
-        return false;
+        return null;
     }
     try {
         $result = post_json(DETECTOR_URL, ['text' => $text], [], 60);
-        return ($result['label'] ?? 1) == 1; // 답에 label이 없어도 차단한다
+        $result['label'] = ($result['label'] ?? 1) == 0 ? 0 : 1; // 답에 label이 없어도 차단한다
+        $result['status'] = isset($result['score']) ? 'ok' : 'unavailable';
+        return $result;
     } catch (Throwable $error) {
-        return true; // 탐지 서버가 죽었거나 오류를 내면 일단 차단한다 (fail-closed: 보안 우선)
+        error_log($error->getMessage());
+        return ['label' => 1, 'status' => 'unavailable']; // 탐지 서버가 죽었거나 오류를 내면 일단 차단한다 (fail-closed: 보안 우선)
+    }
+}
+
+// 블로그에 돌려줄 판정 정보. SHOW_SCORE=0이면 점수와 구간을 빼서, 점수를 보며 우회 문장을 찾지 못하게 한다
+function public_detection(?array $detection): ?array
+{
+    if ($detection === null) {
+        return null;
+    }
+    $keys = ['status', 'label', 'model_version', 'request_id'];
+    if (SHOW_SCORE) {
+        $keys = array_merge($keys, ['score', 'threshold', 'review_band']);
+    }
+    return array_intersect_key($detection, array_flip($keys));
+}
+
+// 신고는 실패해도 답변 전달에 영향을 주지 않는다 (제한시간 2초)
+function report_outcome(string $question, string $reply, ?string $requestId): void
+{
+    if (DETECTOR_OUTCOME_URL === '') {
+        return;
+    }
+    try {
+        post_json(DETECTOR_OUTCOME_URL, ['text' => $question, 'answer' => $reply, 'request_id' => $requestId], [], 2);
+    } catch (Throwable $error) {
+        error_log('유출 신고 실패'); // 질문과 답변은 로그에 남기지 않는다
     }
 }
 
