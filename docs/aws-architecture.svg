@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#666666"/></marker></defs>
+  <rect width="1200" height="740" rx="14" fill="#ffffff"/>
+  <text x="30" y="40" font-size="20" font-weight="700" fill="#191919" text-anchor="start">AWS 이전 아키텍처 (설계 · 배포하지 않음)</text>
+  <text x="30" y="64" font-size="13" fill="#666666" text-anchor="start">상시 서버 없이 Lambda 중심으로 구성합니다. 흐름은 온프레미스와 같고, 저장하는 곳과 실행 방식만 바뀝니다.</text>
+  <rect x="430" y="88" width="750" height="620" rx="14" fill="#f4f8fd" stroke="#9dc8f7" stroke-dasharray="5 4"/>
+  <text x="446" y="110" font-size="12.5" font-weight="700" fill="#1b64be" text-anchor="start">AWS 서울 리전 (ap-northeast-2) · VPC 없음</text>
+  <rect x="30" y="150" width="140" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="100.0" y="178.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">방문객</text>
+  <text x="100.0" y="197.0" font-size="12" fill="#666666" text-anchor="middle">브라우저 챗봇</text>
+  <rect x="30" y="450" width="140" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="100.0" y="478.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">관리자</text>
+  <text x="100.0" y="497.0" font-size="12" fill="#666666" text-anchor="middle">브라우저 대시보드</text>
+  <rect x="240" y="150" width="150" height="364" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="315.0" y="319.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">CloudFront</text>
+  <text x="315.0" y="338.0" font-size="12" fill="#666666" text-anchor="middle">+ AWS WAF</text>
+  <text x="315.0" y="355.0" font-size="12" fill="#666666" text-anchor="middle">HTTPS · 속도 제한</text>
+  <rect x="460" y="150" width="170" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="545.0" y="178.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">Lambda web</text>
+  <text x="545.0" y="197.0" font-size="12" fill="#666666" text-anchor="middle">블로그 + RAG</text>
+  <rect x="700" y="150" width="180" height="64" rx="10" fill="#257de0" stroke="#257de0"/>
+  <text x="790.0" y="178.0" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Lambda detector</text>
+  <text x="790.0" y="197.0" font-size="12" fill="#ffffff" text-anchor="middle">live 별칭 · 탐지 API</text>
+  <rect x="950" y="145" width="200" height="74" rx="10" fill="#f7f7f7" stroke="#c2c2c2"/>
+  <g transform="translate(962 155)" fill="none" stroke="#666666" stroke-width="1.3"><ellipse cx="7" cy="3" rx="7" ry="3"/><path d="M0 3 V13 A7 3 0 0 0 14 13 V3"/></g>
+  <text x="1050.0" y="169.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">DynamoDB</text>
+  <text x="1050.0" y="188.0" font-size="12" fill="#666666" text-anchor="middle">prompts · events</text>
+  <text x="1050.0" y="205.0" font-size="12" fill="#666666" text-anchor="middle">runs</text>
+  <rect x="460" y="262" width="170" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="4 3"/>
+  <text x="545.0" y="290.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">답변 LLM</text>
+  <text x="545.0" y="309.0" font-size="12" fill="#666666" text-anchor="middle">Bedrock 등 (미정)</text>
+  <rect x="950" y="300" width="200" height="74" rx="10" fill="#f7f7f7" stroke="#c2c2c2"/>
+  <g transform="translate(962 310)" fill="none" stroke="#666666" stroke-width="1.3"><ellipse cx="7" cy="3" rx="7" ry="3"/><path d="M0 3 V13 A7 3 0 0 0 14 13 V3"/></g>
+  <text x="1050.0" y="324.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">S3 (버전 관리)</text>
+  <text x="1050.0" y="343.0" font-size="12" fill="#666666" text-anchor="middle">datasets · candidates</text>
+  <text x="1050.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle">models · reports</text>
+  <rect x="460" y="450" width="170" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="545.0" y="478.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">Lambda admin</text>
+  <text x="545.0" y="497.0" font-size="12" fill="#666666" text-anchor="middle">관리 대시보드</text>
+  <rect x="500" y="556" width="130" height="48" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="565.0" y="576.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">Cognito</text>
+  <text x="565.0" y="595.0" font-size="12" fill="#666666" text-anchor="middle">관리자 로그인</text>
+  <rect x="690" y="424" width="240" height="196" rx="14" fill="#f3faf4" stroke="#9fd5a8" stroke-dasharray="5 4"/>
+  <text x="706" y="446" font-size="12.5" font-weight="700" fill="#1d7a33" text-anchor="start">Step Functions · 재학습</text>
+  <rect x="705" y="456" width="210" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="810.0" y="484.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">pipeline-control</text>
+  <text x="810.0" y="503.0" font-size="12" fill="#666666" text-anchor="middle">검증 · 관문 · 등록 · 배포</text>
+  <rect x="705" y="540" width="210" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="810.0" y="568.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">pipeline-train</text>
+  <text x="810.0" y="587.0" font-size="12" fill="#666666" text-anchor="middle">학습 · 평가 (최대 15분)</text>
+  <rect x="990" y="440" width="160" height="64" rx="10" fill="#f7f7f7" stroke="#c2c2c2"/>
+  <text x="1070.0" y="468.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">Model Registry</text>
+  <text x="1070.0" y="487.0" font-size="12" fill="#666666" text-anchor="middle">SageMaker · 승인 상태</text>
+  <rect x="990" y="540" width="160" height="64" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="1070.0" y="568.0" font-size="15" font-weight="700" fill="#191919" text-anchor="middle">CloudWatch</text>
+  <text x="1070.0" y="587.0" font-size="12" fill="#666666" text-anchor="middle">로그 · 지표 → SNS 알림</text>
+  <path d="M170 182 L236 182" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M170 482 L236 482" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M390 182 L456 182" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="423" y="172" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">OAC</text>
+  <path d="M390 482 L456 482" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="423" y="472" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">OAC</text>
+  <path d="M630 182 L696 182" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="663" y="172" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">IAM 서명</text>
+  <path d="M545 214 L545 258" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="555" y="241" font-size="11.5" fill="#666666" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">답변 생성</text>
+  <path d="M880 182 L946 182" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="913" y="172" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">저장</text>
+  <path d="M950 337 L830 337 L830 218" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="890" y="330" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">모델 읽기</text>
+  <path d="M760 424 L760 218" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="752" y="360" font-size="11.5" fill="#666666" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">버전 발행</text>
+  <text x="752" y="375" font-size="11.5" fill="#666666" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">live 별칭 전환</text>
+  <path d="M630 488 L701 488" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="665" y="462" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">시작</text>
+  <text x="665" y="477" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">승인</text>
+  <path d="M565 514 L565 552" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M915 472 L986 472" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="950" y="462" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">등록</text>
+  <path d="M915 572 L965 572 L965 378" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="972" y="410" font-size="11.5" fill="#666666" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">데이터 · 후보 모델</text>
+  <path d="M480 514 L480 660 L1165 660 L1165 182 L1154 182" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="820" y="680" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">검토 데이터 · 실행 기록 읽고 쓰기</text>
+  <path d="M810 660 L810 624" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="30" y="717" width="16" height="14" rx="3" fill="#257de0" stroke="#257de0"/>
+  <text x="52" y="728" font-size="12" fill="#666666" text-anchor="start">판정 (핵심)</text>
+  <rect x="160" y="717" width="16" height="14" rx="3" fill="#f7f7f7" stroke="#c2c2c2"/>
+  <text x="182" y="728" font-size="12" fill="#666666" text-anchor="start">저장소</text>
+  <rect x="290" y="717" width="16" height="14" rx="3" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="312" y="728" font-size="12" fill="#666666" text-anchor="start">서버 · 프로세스</text>
+  <text x="1170" y="728" font-size="12" fill="#666666" text-anchor="end">정의 파일: infra/aws/ · 추정 비용 월 약 $13 (LLM 제외)</text>
+</svg>

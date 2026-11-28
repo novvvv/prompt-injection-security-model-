@@ -329,6 +329,14 @@ detector/.venv/bin/jupyter nbconvert --to notebook --execute --inplace term_proj
 관리자     → 검토 큐에서 정답 지정 → 재학습 → 검증 · 기존 모델과 비교 → 승인 → 배포 (실패 시 이전 버전 유지)
 ```
 
+**지금 동작하는 구조 (온프레미스)**
+
+<p align="center"><img src="docs/onprem-architecture.svg" alt="온프레미스 아키텍처" width="100%"></p>
+
+**AWS로 옮길 때의 구조 (설계, 배포하지 않음)**
+
+<p align="center"><img src="docs/aws-architecture.svg" alt="AWS 이전 아키텍처" width="100%"></p>
+
 | 문서 | 내용 |
 |---|---|
 | [온프레미스 아키텍처](docs/mlops/onprem-architecture.md) | 지금 동작하는 구조, 흐름, 저장, 실패 시 동작 |
