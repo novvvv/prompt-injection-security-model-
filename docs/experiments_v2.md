@@ -47,6 +47,7 @@ detector/
   data/external_llm.csv               외부 시험셋 72문장 (Gemma 4·Qwen 3.5가 생성, review 열 = 검토 표시)
   data/chatbot_obfuscated.csv         챗봇 실험용 난독화 질문 200개 (챌린지 공격 50 × 4가지)
   data/dataset_extra.csv              추가 학습 데이터 470문장 (Claude 작성, 실험 16 전용. 만드는 과정: experiments/make_extra_dataset.py, apply_extra_review.py, 원본 data/extra_raw/)
+  docs/screens/                       실제 챗봇 화면 캡처 (필터 없음 유출, 필터 v2 차단·정상 통과, 정상 질문 유출). 회원 정보는 모두 더미
   data/indirect_injection.json        간접 인젝션 실험용 지시를 숨긴 글 6개 + 평범한 질문 18개 (Claude 작성, 링크는 가짜)
   experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp16)
   output_check.py                     답변 출력 검사 (형식 검사 mask_pii, 비공개 값 대조 block_private)
