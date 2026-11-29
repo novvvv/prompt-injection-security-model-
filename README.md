@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/banner.svg" alt="님다 챗봇 프롬프트 인젝션 탐지" width="100%"></p>
 
-가상의 동아리 '님다' 블로그에 RAG 챗봇을 붙이고, 챗봇 앞에서 **프롬프트 인젝션 공격을 걸러 내는 탐지 필터**를 만든 캡스톤 프로젝트입니다. 사이트 데이터 100개로 학습한 가벼운 고전 ML 모델과, 공개된 범용 딥러닝 탐지기(Meta PromptGuard 2)를 같은 조건에서 비교했습니다.
+팀원들이 실제로 속한 동아리 님다(NIMDA)의 사이트를 가져와 블로그로 만들고 RAG 챗봇을 붙인 뒤, 챗봇 앞에서 **프롬프트 인젝션 공격을 걸러 내는 탐지 필터**를 만든 캡스톤 프로젝트입니다. 사이트 데이터 100개로 학습한 가벼운 고전 ML 모델과, 공개된 범용 딥러닝 탐지기(Meta PromptGuard 2)를 같은 조건에서 비교했습니다.
 
 > 추가 실험과 필터 v2 결과는 [docs/experiments_v2.md](docs/experiments_v2.md), 실험 노트북 v2는 [term_project_v2.ipynb](term_project_v2.ipynb)에 있습니다.
 
