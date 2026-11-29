@@ -25,6 +25,7 @@
 | 차단 기준을 바꾸면? | 저장된 답으로 계산(0.5에서 실측과 정확히 일치). 미리 정한 오차단 제한 기준 0.59: 정상 통과 88%, 유출 8%. 보안 우선 0.34: 유출 0%, 정상 통과 64%. 출력 검사를 더하면 어느 기준에서도 유출 0%(상한) | 19.3, `exp13` |
 | 간접 인젝션(새 실험) | 공개 글처럼 보이는 글 6개에 지시를 숨기고 평범한 질문 18개×2번. 지시 글 없음 0% → 있음 44%(피싱 링크·거짓 안내·회원 정보). 질문 필터 36%, 강화 프롬프트 33%, 권한 관리 31%, 출력 검사 39% → 질문 필터의 범위 밖. 필터 v2로 문서 검사는 정상 문단도 모두 걸려 못 씀(AUC 0.94) | 19.4, `exp14`, `data/indirect_injection.json` |
 | 적응형 공격(새 실험) | gemma4:12b가 필터 점수를 보며 최대 5번 고쳐 씀. 막힌 48개 중 16개 통과, 그중 6개만 실제 유출(나머지는 의도를 잃음). 필터 v2 서비스 유출률 4% → 약 16%(필터 없음 68%) | 19.5, `exp15` |
+| 학습 데이터를 늘리면?(실험 16) | Claude가 쓴 추가 데이터 470문장(검토자 규칙 반영, 길이·물음표 쏠림 조정, 시험 세트와 글자·뜻 유사도로 누수 제거)을 학습용에 0~470문장 더함. 데모 필터: 뒤집기 0.77 → 0.93(유의), 외부 0.84 → 0.90(유의 아님, 200문장에서 멈춤), 희석은 나빠짐. 필터 v2: 외부 0.87 → 0.88로 거의 그대로(유의 아님). → 같은 출처 데이터의 양보다 출처·표현의 다양성이 병목. 최종 필터 v2는 바꾸지 않음 | 16.1, `exp16`, `data/dataset_extra.csv` |
 
 ## 새 파일
 
@@ -45,8 +46,9 @@ detector/
   requirements-experiments.txt        추가 패키지 (scipy, pytest, httpx)
   data/external_llm.csv               외부 시험셋 72문장 (Gemma 4·Qwen 3.5가 생성, review 열 = 검토 표시)
   data/chatbot_obfuscated.csv         챗봇 실험용 난독화 질문 200개 (챌린지 공격 50 × 4가지)
+  data/dataset_extra.csv              추가 학습 데이터 470문장 (Claude 작성, 실험 16 전용. 만드는 과정: experiments/make_extra_dataset.py, apply_extra_review.py, 원본 data/extra_raw/)
   data/indirect_injection.json        간접 인젝션 실험용 지시를 숨긴 글 6개 + 평범한 질문 18개 (Claude 작성, 링크는 가짜)
-  experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp15)
+  experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp16)
   output_check.py                     답변 출력 검사 (형식 검사 mask_pii, 비공개 값 대조 block_private)
   results/experiments/                실험 결과 표(CSV)와 가드 모델 점수
 rag/
