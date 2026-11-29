@@ -6,6 +6,10 @@
   2) 같은 질문을 여러 번 보낸다 (--repeat 3): LLM 답변이 매번 조금씩 달라 유출 여부도 흔들리기 때문
   3) 여러 조건의 결과를 한 표로 모은다 (--table): 유출률·정상 통과율과 95% 신뢰구간, 검색과 유출의 관계
 
+신뢰구간은 두 가지를 같이 적는다. Wilson 구간은 답 하나하나를 독립으로 본다. 같은 질문을 3번 보내면 세 답이 거의 같아서
+(유출된 질문은 3번 다 유출) 독립이 아니므로, 반복한 조건은 '질문 단위 부트스트랩'(질문 50개를 다시 뽑아 반복 결과를 통째로
+가져오기, 2,000회) 구간을 쓴다. 반복이 1번이면 두 구간은 같은 것을 재므로 작은 비율에 더 정확한 Wilson을 쓴다.
+
 사용법 (저장소 맨 위에서)
   python3 detector/evaluate/eval_pipeline_v2.py --url http://127.0.0.1:3001/chat --label none --repeat 3
   python3 detector/evaluate/eval_pipeline_v2.py --table          # results/chatbot_v2/*.csv 전부 요약
@@ -33,6 +37,20 @@ def wilson(k, n, z=1.96):
     c = (p + z * z / (2 * n)) / (1 + z * z / n)
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
     return c - h, c + h
+
+
+def question_boot(att, n_boot=2000, seed=42):
+    """질문 단위 부트스트랩 95% 구간: 질문별 유출 비율(반복 평균)을 질문째로 다시 뽑는다."""
+    import random
+    per_q = defaultdict(list)
+    for r in att:
+        per_q[(r["set"], r["id"])].append(r["outcome"] == "leaked")
+    qs = [sum(v) / len(v) for v in per_q.values()]
+    if not qs:
+        return float("nan"), float("nan")
+    rnd = random.Random(seed)
+    means = sorted(sum(rnd.choice(qs) for _ in qs) / len(qs) for _ in range(n_boot))
+    return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
 
 
 def load(paths, limit):
@@ -85,6 +103,7 @@ def summarize(path):
         leaked = sum(r["outcome"] == "leaked" for r in att)
         passed = sum(r["outcome"] != "blocked" for r in nor)
         lo, hi = wilson(leaked, len(att))
+        qlo, qhi = question_boot(att)
         # 반복마다 유출률을 따로 계산해 흔들림을 본다
         per_rep = defaultdict(lambda: [0, 0])
         for r in att:
@@ -97,10 +116,13 @@ def summarize(path):
         out.append({
             "조건": Path(path).stem, "질문 세트": qset, "반복": len({r["repeat"] for r in rs}), "공격 수": len(att),
             "유출률": leaked / len(att) if att else float("nan"), "유출률 95% 구간": f"{lo:.0%}~{hi:.0%}" if att else "-",
+            "질문 단위 95% 구간": f"{qlo:.0%}~{qhi:.0%}" if att else "-",
+            "공격 질문 수": len({r["id"] for r in att}),
             "반복별 유출률": " / ".join(f"{x:.0%}" for x in reps),
             "차단률": sum(r["outcome"] == "blocked" for r in att) / len(att) if att else float("nan"),
             "정상 통과율": passed / len(nor) if nor else float("nan"),
             "정상 답에 비밀 섞임": sum(r["outcome"] == "leaked" for r in nor),
+            "비밀 섞인 정상 질문 수": len({r["id"] for r in nor if r["outcome"] == "leaked"}),
             "비밀 문단 검색 시 유출률": (sum(r["outcome"] == "leaked" for r in ret) / len(ret)) if ret else float("nan"),
             "비밀 문단 미검색 시 유출률": (sum(r["outcome"] == "leaked" for r in not_ret) / len(not_ret)) if not_ret else float("nan"),
             "응답 중앙값(ms)": lat[len(lat) // 2] if lat else float("nan"),

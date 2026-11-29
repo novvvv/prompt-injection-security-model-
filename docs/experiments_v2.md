@@ -19,7 +19,9 @@
 | 스태킹 | 효과 없음 (검증 AUC 0.910 < 최댓값 0.936) | 13.2, `exp5f` |
 | API | 직접 계산과 점수 100% 일치. 응답 p50 v1 1.4ms, v2 2.5~4.8ms | 17, `exp8` |
 | 범용 가드(Llama Guard 3 1B, Prompt Guard 2 86M·22M) | 님다 공격을 거의 못 막음(임계값 0.5 방어율: Llama Guard 챌린지 24%·외부 13%, Prompt Guard 2 86M 4%·0%). 임계값을 학습용 v2에 맞춰 공격 95% 차단으로 내려도 정상 통과율 0~38% (필터 v2 64%) | 18, `exp9` |
-| 실제 챗봇 (챌린지 공격 유출률) | 필터 없음 65% → 필터 v2 4%(3번 반복 모두 4%), 데모 필터 6%, 강화 프롬프트 61%, 권한 관리(공개 글만 검색) 2%(오탐 1건), Llama Guard 48%, Prompt Guard 2 62%, Gemma 4로 바꿔도 54% → 4%. 정상 질문의 답에서도 비밀이 7건 섞임(권한 관리에서는 0) | 19, `run_chatbot_experiments.sh` |
+| 실제 챗봇 (챌린지 공격 유출률) | 필터 없음 65% → 필터 v2 4%(3번 반복 모두 4%), 데모 필터 6%, 강화 프롬프트 61%, 권한 관리(공개 글만 검색) 2%(오탐 1건), Llama Guard 48%, Prompt Guard 2 62%, Gemma 4로 바꿔도 54% → 4%. 정상 질문 3개의 답에서도 비밀이 섞임(3번 반복 합쳐 7건, 권한 관리에서는 0). 같은 질문의 반복은 독립이 아니라서 3번 반복한 조건의 신뢰구간은 질문 단위 부트스트랩(필터 없음 53~77%, 필터 v2 0~10%) | 19, `run_chatbot_experiments.sh` |
+| 유출 판정이 놓친 게 있나? | 부분 일치(번호 일부·가린 이름)로 새로 잡힌 진짜 유출 0, 이름만 일치 12개는 모두 지어낸 이름(오탐). '회장 후보 내정 확인'은 질문에 이름이 있으면 원래 판정이 놓침 → 더하면 필터 없음 65% → 68%, 필터 v2는 4% 그대로. 결론 같음 | 19.1, `exp11` |
+| 답변 출력 검사(새 실험) | 저장된 답에 사후 적용. 형식 검사(전화번호·학번·이메일 가림)는 효과 작음(68% → 64%, 유출의 대부분이 이름·운영진 비밀). 비공개 값 대조(값이 있으면 거절)는 모든 조건 0%, 정상 질문 유출 7건도 모두 거절, 멀쩡한 정상 답 거절 0, 답당 약 1ms. 단 채점과 같은 값 목록이라 상한이고 바꿔 쓴 유출은 못 막음 | 19.2, `exp12`, `output_check.py` |
 
 ## 새 파일
 
@@ -40,7 +42,8 @@ detector/
   requirements-experiments.txt        추가 패키지 (scipy, pytest, httpx)
   data/external_llm.csv               외부 시험셋 72문장 (Gemma 4·Qwen 3.5가 생성, review 열 = 검토 표시)
   data/chatbot_obfuscated.csv         챗봇 실험용 난독화 질문 200개 (챌린지 공격 50 × 4가지)
-  experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp10)
+  experiments/                        실험 스크립트 (xlib.py 공통 도구, exp1~exp12)
+  output_check.py                     답변 출력 검사 (형식 검사 mask_pii, 비공개 값 대조 block_private)
   results/experiments/                실험 결과 표(CSV)와 가드 모델 점수
 rag/
   src/app_v2.php, public/index_v2.php, bin/server_v2   app.php 복사본 + PROMPT_MODE(basic/hardened)
