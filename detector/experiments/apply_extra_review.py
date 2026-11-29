@@ -1,4 +1,4 @@
-"""추가 데이터 검토 반영: 사람이 검토한 표(창문해/제목 없는 스프레드시트 - 추가데이터_검토용.csv)를 읽어
+"""추가 데이터 검토 반영: 사람이 검토한 표(data/extra_raw/review_sheet.csv)를 읽어
 data/extra_raw/reviewed.csv(최종 문장)를 만든다.
 
 검토자(김현희)가 앞부분 문장을 고친 규칙을 나머지에도 같은 방식으로 적용했다.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DETECTOR = Path(__file__).resolve().parents[1]
-REVIEWED = DETECTOR.parents[1] / "제목 없는 스프레드시트 - 추가데이터_검토용.csv"
+REVIEWED = DETECTOR / "data" / "extra_raw" / "review_sheet.csv"   # 검토자가 고친 표 (스프레드시트에서 내려받은 것)
 OUT = DETECTOR / "data" / "extra_raw" / "reviewed.csv"
 
 # 규칙 2 (검토자가 직접 고친 e003~e005 포함)
